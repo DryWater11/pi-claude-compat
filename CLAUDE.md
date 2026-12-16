@@ -8,7 +8,9 @@
 - `memo/ARCHITECTURE.md` explains the independent registry and Pi integration boundaries.
 - `memo/PLAN.md` lists phases and acceptance criteria. Start implementation with the Phase 0 feasibility checks. If public Pi APIs cannot preserve the agreed behavior, document the failing case and ask before changing the design.
 
-Run `sh test/phase0.sh` for the offline Pi SDK feasibility probe. It defaults to `~/.pi/agent/install/releases/1.10.0`; set `PI_RELEASE` to another release directory containing `node_modules` if needed. No production package, build, or lint commands yet.
+Use Node 22.18+ and `npm ci`. Run `npm run check` for strict TypeScript checking and `npm test` for the synthetic discovery suite. `npm run probe` runs the separate offline Pi SDK feasibility probe. It defaults to `~/.pi/agent/install/releases/1.10.0`; set `PI_RELEASE` to another release directory containing `node_modules` if needed. The package is not yet a loadable Pi extension.
+
+`src/discovery.ts` returns candidates and settings evidence, not invocation decisions. Inject the home directory, optional `CLAUDE_CONFIG_DIR`, and trust decision from the adapter. Never apply home-local settings to other projects.
 
 ## Implementation rules
 

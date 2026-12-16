@@ -1,6 +1,6 @@
 # Claude Fork implementation plan
 
-Status: Phase 0 Pi SDK probe passed. Strict Claude settings scope approved. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
+Status: Phase 0 probe passed; Phase 1 discovery implemented. Next: Phase 2 policy and naming. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
 
 ## 0. Prove the integration boundary
 
@@ -22,6 +22,8 @@ Status: Phase 0 Pi SDK probe passed. Strict Claude settings scope approved. Pack
 - Scaffold the TypeScript Pi package and test runner. Separate filesystem readers from pure resolution. Use minimal dependencies.
 - Discover personal and trusted ancestor skills, completed synced manifests, and active skill-only installations. Handle custom config roots, worktrees, missing roots, malformed files, duplicates, symlinks and stale versions. Never scan every plugin cache version as installed.
 - **Pass:** fixtures cover each source, disabled and mixed plugins, project boundaries, multiple accounts and untrusted projects. No Claude installation yields an empty registry, not an error.
+
+**Phase 1 implementation notes:** `src/discovery.ts` returns candidates only. A nonempty `.last-complete-round` plus a valid manifest is the current completion heuristic, not a documented protocol. A single cached account is used when no verified selector is supplied; multiple accounts require explicit selection. Plugin support is limited to explicitly enabled v2 cache installations or synced manifests using standard `skills/` paths. Symlinked entries and nonstandard plugin paths are skipped. The Pi adapter and package entry point remain deferred until policy checks exist.
 
 ## 2. Policy and naming
 
