@@ -8,7 +8,7 @@
 - `memo/ARCHITECTURE.md` explains the independent registry and Pi integration boundaries.
 - `memo/PLAN.md` lists phases and acceptance criteria. Start implementation with the Phase 0 feasibility checks. If public Pi APIs cannot preserve the agreed behavior, document the failing case and ask before changing the design.
 
-The repository currently contains specifications only. No build, test, or lint commands exist yet. Add verified commands here when scaffolding the package.
+Run `sh test/phase0.sh` for the offline Pi SDK feasibility probe. It defaults to `~/.pi/agent/install/releases/1.10.0`; set `PI_RELEASE` to another release directory containing `node_modules` if needed. No production package, build, or lint commands yet.
 
 ## Implementation rules
 

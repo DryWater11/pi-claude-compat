@@ -1,6 +1,6 @@
 # Claude Fork implementation plan
 
-Status: requirements agreed; awaiting implementation approval. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
+Status: Phase 0 Pi SDK probe passed. Strict Claude settings scope approved. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
 
 ## 0. Prove the integration boundary
 
@@ -8,6 +8,14 @@ Status: requirements agreed; awaiting implementation approval. Package: `claude_
 - Exercise each row of the `design.md` visibility table, including manually typed hidden names. Test `/skill:claude:review` with a native `review`, arguments, and an already occupied fallback. Verify the independent registry, interactive completion and `claude_skill` tool. Check that name-only entries expose no descriptions or paths, including through the tool schema.
 - Pin down Claude settings precedence (especially user-local vs shared project), frontmatter combinations, rule matching and synced account selection. Record evidence separately from proposed defaults.
 - **Gate:** if exact visibility or native interaction cannot be achieved with public APIs, show the failing case and agree on a fallback before building the rest. No Pi patches.
+
+### Phase 0 results
+
+`sh test/phase0.sh` passed with Pi 1.10.0 and Node 26.2.0 for trusted and untrusted projects. The probe uses temporary homes, synthetic native files, an inline registry, Pi's completion provider and a simulated model. It verifies the five visibility states, tool schema, actual provider-bound prompt, typed input, argument forwarding, native precedence, occupied fallback and trust across reload. Inspect the provider request, not `session.systemPrompt` after a turn: the latter reverts to the base prompt. This is not a live terminal test or a test of real Claude discovery.
+
+- **Decision: follow Claude exactly.** [Claude's permissions documentation](https://code.claude.com/docs/en/permissions#project-allow-rules-and-workspace-trust) says `~/.claude/settings.local.json` applies only when starting in the home directory itself. Never apply home-local overrides globally.
+- [Settings](https://code.claude.com/docs/en/settings#settings-precedence): project local outranks shared project, then user. Permission rules combine; evaluate deny, ask, then allow. [Skill rules](https://code.claude.com/docs/en/skills) distinguish exact names from argument patterns and treat deny aliases more broadly than allow aliases. Verify direct user invocation, per-key override merging and frontmatter conflicts with synthetic cases before claiming parity. Never widen restrictions on uncertainty.
+- [Sync settings](https://code.claude.com/docs/en/settings-reference#syncclaudeaiskills): honor applicable `syncClaudeAiSkills: false` and `syncClaudeAiPlugins: false` even for cached resources. Non-credential active account selection and completion markers remain unverified; skip ambiguous caches.
 
 ## 1. Package and discovery
 
