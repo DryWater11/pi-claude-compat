@@ -4,6 +4,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import { test, type TestContext } from 'node:test';
 import { discover } from '../src/discovery.ts';
+import { buildRegistry } from '../src/registry.ts';
 
 async function fixture(t: TestContext) {
   const root = await mkdtemp(join(tmpdir(), 'cf-discovery-'));
@@ -81,6 +82,23 @@ test('worktree boundary, duplicate names and nested scopes; never scan siblings'
   assert.deepEqual(result.candidates.map(s => s.origin), [
     { kind: 'personal' }, { kind: 'project', relativeDir: '' }, { kind: 'project', relativeDir: 'a' },
   ]);
+});
+
+test('registry blocks shell expansion without retaining bodies; permission rules survive discovery', async t => {
+  const { config, file, skill, options } = await fixture(t);
+  await skill(config, 'inline', '---\nname: inline\n---\nStatus: !`example`');
+  await skill(config, 'block', '```!\nexample\n```');
+  await skill(config, 'normal', '```sh\nexample\n```');
+  await file(join(config, 'settings.json'), { permissions: { ask: [' Skill(normal *) '] } });
+  const result = await discover(options);
+  assert.doesNotMatch(JSON.stringify(result), /example/);
+  const registry = buildRegistry(result);
+  assert.deepEqual(registry.userNames, ['normal']);
+  for (const actor of ['user', 'agent'] as const) {
+    assert.equal(registry.resolve('block', actor).decision, 'deny');
+    assert.equal(registry.resolve('inline', actor).decision, 'deny');
+    assert.equal(registry.resolve('normal', actor).decision, 'ask');
+  }
 });
 
 test('custom config, no Git ancestor, malformed metadata and symlink escape', async t => {

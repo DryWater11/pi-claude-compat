@@ -1,6 +1,6 @@
 # Claude Fork implementation plan
 
-Status: Phase 0 probe passed; Phase 1 discovery implemented. Next: Phase 2 policy and naming. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
+Status: Phases 0–2 implemented. Next: Phase 3 Pi integration and portable execution. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
 
 ## 0. Prove the integration boundary
 
@@ -30,6 +30,8 @@ Status: Phase 0 probe passed; Phase 1 discovery implemented. Next: Phase 2 polic
 - Build a registry with source identity, scope, canonical name, invocation name, permissions, effective visibility, explanations and compatibility diagnostics.
 - Test overrides, frontmatter, `Skill` allow/ask/deny rules, plugin enablement, qualified names, native collisions and aliases. Do not apply Claude rules to independent Pi skills.
 - **Pass:** table-driven tests verify both positive and negative access for user and agent, including aliases. Invalid policy cannot silently enable restricted skills.
+
+**Phase 2 implementation notes:** `buildRegistry()` reserves real names before fallbacks and keeps conflicts inspectable. `resolve(name, actor)` returns `unowned` for native/unknown commands and `deny`, `ask`, or `allow` for Claude routes. Only `allow` may run without confirmation. Conservative choices pending independent Claude parity verification: apply Skill restrictions to both actors, intersect frontmatter restrictions with per-key overrides, treat exact-name restrictions as applying regardless of arguments, and block unsupported restrictive patterns. Namespace wildcards match complete namespace segments. Fork, agent, hooks, path gating, disallowed tools and embedded shell expansions are blocked rather than emulated.
 
 ## 3. Pi integration and portable execution
 

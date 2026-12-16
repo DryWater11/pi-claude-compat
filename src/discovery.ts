@@ -16,6 +16,7 @@ export interface Candidate {
   file: string;
   origin: Origin;
   metadata: Record<string, unknown>;
+  shellExpansion: boolean;
 }
 
 export interface Discovery {
@@ -24,14 +25,13 @@ export interface Discovery {
   diagnostics: string[];
 }
 
-function frontmatter(content: string) {
-  if (!/^\uFEFF?---[ \t]*\r?\n/.test(content)) return {};
+export function parseSkill(content: string) {
+  if (!/^\uFEFF?---[ \t]*\r?\n/.test(content)) return { metadata: {}, body: content };
   const match = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)^---[ \t]*\r?$/m.exec(content);
   if (!match) throw new Error('Unclosed frontmatter');
   const data: unknown = parse(match[1], { maxAliasCount: 0 });
-  if (data == null) return {};
-  if (!record(data)) throw new Error('Invalid frontmatter');
-  return data;
+  if (data != null && !record(data)) throw new Error('Invalid frontmatter');
+  return { metadata: data ?? {}, body: content.slice(match[0].length).trimStart() };
 }
 
 /** Discovery returns evidence, never permission to invoke a candidate. */
@@ -53,7 +53,8 @@ export async function discover(options: DiscoveryOptions): Promise<Discovery> {
       const content = dir && await text(file);
       if (!content?.trim()) throw new Error(`Missing or empty skill: ${file}`);
       try {
-        candidates.push({ name, file, origin, metadata: frontmatter(content) });
+        const { metadata, body } = parseSkill(content);
+        candidates.push({ name, file, origin, metadata, shellExpansion: /!`|^\s*```!/m.test(body) });
       } catch {
         diagnostics.push(`Malformed skill frontmatter: ${file}`);
       }

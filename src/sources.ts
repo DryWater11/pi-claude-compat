@@ -57,7 +57,7 @@ export async function sources(options: DiscoveryOptions) {
         if (!Array.isArray(rules) || rules.some(rule => typeof rule !== 'string')) {
           throw new Error(`Invalid permissions.${action} in ${path}`);
         }
-        permissions[action] = rules.filter(rule => /^Skill(?:$|\()/.test(rule));
+        permissions[action] = rules.map(rule => rule.trim()).filter(rule => /^Skill(?:$|\s|\()/.test(rule));
       }
       values.permissions = permissions;
     }
