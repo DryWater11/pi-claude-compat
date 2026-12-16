@@ -80,4 +80,4 @@ npm run probe
 npm run smoke
 ```
 
-Tests use temporary homes and synthetic fixtures. `probe` uses an installed Pi 1.10.0 release (set `PI_RELEASE` to its directory containing `node_modules`). `smoke` requires Python 3 and a POSIX pseudo-terminal. It runs the checkout's Pi CLI offline in a temporary home, installs and removes the local package, checks native skill registration and previews a synthetic skill without a model. See [the plan](memo/PLAN.md) for boundaries and verification notes.
+Tests use temporary homes and synthetic fixtures. `probe` uses an installed Pi 1.10.0 release (set `PI_RELEASE` to its directory containing `node_modules`). `smoke` requires Python 3 and a POSIX pseudo-terminal. It runs the checkout's Pi CLI offline in a temporary home, installs and removes the local package, checks native skill registration and previews a synthetic skill without a model. See [architecture](memo/ARCHITECTURE.md) for verification boundaries and the [roadmap](memo/PLAN.md) for open goals.
