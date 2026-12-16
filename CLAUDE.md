@@ -6,7 +6,7 @@
 
 - `memo/design.md` defines v1 behavior, visibility rules, and exclusions.
 - `memo/ARCHITECTURE.md` explains the independent registry and Pi integration boundaries.
-- `memo/PLAN.md` lists phases and acceptance criteria. Start implementation with the Phase 0 feasibility checks. If public Pi APIs cannot preserve the agreed behavior, document the failing case and ask before changing the design.
+- `memo/PLAN.md` lists phases and acceptance criteria. All planned local implementation phases are complete. See `README.md` for usage and `npm run smoke` for the isolated POSIX CLI install/preview/remove test. If public Pi APIs cannot preserve the agreed behavior, document the failing case and ask before changing the design.
 
 Use Node 22.19+ and `npm ci`. Run `npm run check` for strict project TypeScript checking and `npm test` for synthetic unit tests plus a package-level Pi SDK session with a simulated provider. `npm run probe` runs the separate offline Pi SDK feasibility probe. It defaults to `~/.pi/agent/install/releases/1.10.0`; set `PI_RELEASE` to another release directory containing `node_modules` if needed. `src/index.ts` is the Pi entry point. For an opt-in interactive test, run `pi -e .` from this checkout after installing dependencies. Do not invoke real skill scripts in automated tests.
 

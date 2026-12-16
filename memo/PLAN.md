@@ -1,6 +1,6 @@
 # Claude Fork implementation plan
 
-Status: Phases 0–4 implemented. Next: Phase 5 release verification. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
+Status: Phases 0–5 complete for local use. Not published. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
 
 ## 0. Prove the integration boundary
 
@@ -53,3 +53,5 @@ Status: Phases 0–4 implemented. Next: Phase 5 release verification. Package: `
 - Run tests in isolated homes and trusted/untrusted repositories. Compare directory contents before and after inspection, invocation preparation and reload. Ensure no Claude file writes, Pi skill copies, network sync, or unexpected child processes by the extension.
 - Document installation, supported versions, reload, conflict rules, unsupported features and troubleshooting. Perform an opt-in local smoke test without invoking real skill scripts.
 - **Pass:** clean install and uninstall leave native skills intact. Publish only after separate approval.
+
+**Phase 5 results:** On Linux, Node 26.2.0 and Pi 1.10.0, clean offline `npm ci`, `npm run check`, 45 tests, `npm run probe`, `npm run smoke` and `npm pack --dry-run` passed. `test/side-effects.test.mjs` compares temporary home trees and guards child-process, fetch and socket APIs during direct extension calls. `test/smoke.py` runs the real CLI in an isolated pseudo-terminal, verifies native skill registration before and after package removal, and opens a synthetic skill preview with no model. No real Claude skills were invoked. This does not establish compatibility with other Pi versions or undocumented Claude cache layouts. See [README.md](../README.md) for local setup and limitations.

@@ -16,7 +16,8 @@
   "scripts": {
     "check": "tsc --noEmit",
     "test": "node --test test/*.test.ts test/*.test.mjs",
-    "probe": "sh test/phase0.sh"
+    "probe": "sh test/phase0.sh",
+    "smoke": "python3 test/smoke.py"
   },
   "dependencies": { "yaml": "^2.9.1" },
   "devDependencies": {
