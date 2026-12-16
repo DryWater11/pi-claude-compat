@@ -21,7 +21,7 @@ test('Pi loads the Claude Fork package and enforces policy on actual requests', 
   process.chdir(cwd);
   const { createAgentSession, DefaultResourceLoader, SessionManager, SettingsManager } = await import('@earendil-works/pi-coding-agent');
   const { fauxProvider, fauxAssistantMessage, fauxToolCall } = await import('@earendil-works/pi-ai');
-  const { CombinedAutocompleteProvider } = await import('@earendil-works/pi-tui');
+  const { CombinedAutocompleteProvider, getKeybindings, visibleWidth } = await import('@earendil-works/pi-tui');
   const faux = fauxProvider();
   const settingsManager = SettingsManager.inMemory();
   async function skill(root, name, frontmatter = '') {
@@ -37,11 +37,14 @@ test('Pi loads the Claude Fork package and enforces policy on actual requests', 
   await writeFile(join(sync, 'manifest.json'), JSON.stringify({ skills: [{ name: 'pdf', source: 'anthropic' }] }));
   await skill(config, 'brief');
   await skill(config, 'manual');
-  await skill(config, 'hidden');
+  const hidden = await skill(config, 'hidden');
+  await writeFile(hidden, '---\ndescription: desc-hidden\n---\n!`noop` $ARGUMENTS\n\x1b]52;c;clipboard\x07');
   await skill(config, 'auto', 'user-invocable: false');
   await skill(config, 'review');
   await skill(config, 'confirm');
   await skill(join(cwd, '.claude'), 'project');
+  const shadow = await skill(join(cwd, '.claude'), 'manual');
+  await writeFile(shadow, '---\ndescription: shadow fixture\n---\nSHADOW');
   const late = await skill(join(home, 'late'), 'review');
   await writeFile(late, '---\ndescription: Native fixture\n---\nNATIVE-REVIEW');
   const settings = {
@@ -65,9 +68,44 @@ test('Pi loads the Claude Fork package and enforces policy on actual requests', 
   t.after(() => session.dispose());
   const errors = [], confirmations = [], notices = [];
   let provider, approve = false;
+  const keys = [], answers = [], frames = [], dialogErrors = [];
+  async function inspect(sequence, inputs = []) {
+    const count = session.messages.length;
+    keys.push(...sequence);
+    answers.push(...inputs);
+    frames.length = 0;
+    await session.prompt('/cf-skills');
+    assert.deepEqual(dialogErrors, []);
+    assert.deepEqual(keys, []);
+    assert.deepEqual(answers, []);
+    assert.equal(session.messages.length, count);
+    return frames.join('\n');
+  }
   await session.bindExtensions({
+    mode: 'tui',
     onError: error => errors.push(error),
     uiContext: {
+      input: async () => answers.shift(),
+      async custom(factory) {
+        const tui = { terminal: { rows: 32 }, requestRender() {} };
+        let action;
+        try {
+          const component = factory(tui, { fg: (_, text) => text }, getKeybindings(), result => { action = result; });
+          while (!action) {
+            for (const width of [12, 90]) {
+              const lines = component.render(width);
+              for (const line of lines) {
+                assert.ok(visibleWidth(line) <= width, line);
+                assert.doesNotMatch(line, /\x1b\]|\x07/);
+              }
+              if (width === 90) frames.push(lines.join('\n'));
+            }
+            assert.ok(keys.length, 'unexpected dialog');
+            component.handleInput(keys.shift());
+          }
+          return action;
+        } catch (error) { dialogErrors.push(error); throw error; }
+      },
       addAutocompleteProvider(factory) {
         provider = factory(new CombinedAutocompleteProvider([{ name: 'skill:review' }], cwd));
       },
@@ -134,7 +172,44 @@ test('Pi loads the Claude Fork package and enforces policy on actual requests', 
   for (const name of ['manual', 'hidden', 'unknown']) assert.match(await tool(name), /unavailable/);
   for (const name of ['auto', 'brief']) assert.match(await tool(name), new RegExp(`BODY-${name}: arg`));
 
+  const esc = '\x1b', enter = '\r', down = '\x1b[B';
+  const viewed = await inspect([down, 's', 'v', '/', esc], ['absent']);
+  assert.match(viewed, /2\/\d+  Claude skills/);
+  assert.match(viewed, /source: personal/);
+  assert.match(viewed, /visibility: on/);
+  assert.match(viewed, /No matching skills/);
+  const preview = await inspect(['/', enter, 'r', 'p', esc, esc, esc], ['desc-hidden']);
+  assert.match(preview, /Embedded shell expansion/);
+  assert.match(preview, /!`noop` \$ARGUMENTS/);
+  assert.match(preview, /�\]52;c;clipboard�/);
+  assert.doesNotMatch(preview, /r invoke/);
+  const shadowed = await inspect(['/', enter, 'r', esc, esc], ['shadow fixture']);
+  assert.match(shadowed, /Shadowed by personal/);
+  assert.doesNotMatch(shadowed, /r invoke/);
+  await inspect(['/', enter, 'r', esc, esc], ['desc-manual', undefined]);
+  approve = false;
+  await inspect(['/', enter, 'r'], ['confirm', 'deny me']);
+  assert.match(confirmations.at(-1), /deny me/);
+  assert.match(notices.pop(), /not approved/);
+
+  // pi.sendUserMessage starts a separate asynchronous turn.
+  const finished = new Promise(resolve => {
+    const unsubscribe = session.subscribe(event => {
+      if (event.type === 'agent_end') { unsubscribe(); resolve(); }
+    });
+  });
+  keys.push('/', enter, 'r');
+  answers.push('desc-manual', 'from inspector');
+  faux.setResponses([fauxAssistantMessage('ok')]);
+  await session.prompt('/cf-skills');
+  assert.deepEqual(dialogErrors, []);
+  assert.deepEqual(keys, []);
+  await finished;
+  assert.match(JSON.stringify(session.messages.findLast(m => m.role === 'user')), /BODY-manual: from inspector/);
+  assert.doesNotMatch(JSON.stringify(session.messages), /clipboard/);
+
   await rm(normal);
+  assert.match(await inspect(['/', enter, 'p', esc, esc, esc], ['normal']), /Original file unavailable/);
   await blocked('/skill:normal');
   settings.skillOverrides.manual = 'off';
   settings.skillOverrides['anthropic-skills:pdf'] = 'off';

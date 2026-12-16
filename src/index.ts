@@ -4,6 +4,7 @@ import { Type } from 'typebox';
 import { withSkills } from './autocomplete.ts';
 import { discover, type Discovery } from './discovery.ts';
 import { loadSkill } from './execution.ts';
+import { inspectSkills } from './inspector.ts';
 import type { Actor } from './policy.ts';
 import { buildRegistry } from './registry.ts';
 
@@ -68,6 +69,29 @@ export default function claudeFork(pi: ExtensionAPI) {
     }
     return instructions;
   }
+
+  pi.registerCommand('cf-skills', {
+    description: 'Browse Claude skills, inspect settings and preview or invoke a skill',
+    async handler(_args, ctx) {
+      if (ctx.mode !== 'tui') return ctx.ui.notify('Claude Fork: /cf-skills requires interactive mode.', 'warning');
+      try {
+        const registry = current?.();
+        if (!registry) throw new Error('No active registry');
+        const nativePaths = new Set(pi.getCommands().filter(c => c.source === 'skill').map(c => c.sourceInfo.path));
+        const active = () => {
+          try { return current?.() === registry; } catch { return false; }
+        };
+        const choice = await inspectSkills(ctx, registry, nativePaths, active);
+        if (!choice) return;
+        if (!active() || !ctx.isIdle()) throw new Error('Session changed or busy');
+        const text = await invoke(ctx, 'user', choice.name, choice.args);
+        if (!text || !active() || !ctx.isIdle()) throw new Error('Unavailable');
+        pi.sendUserMessage(text, { expandPromptTemplates: false });
+      } catch {
+        ctx.ui.notify('Claude Fork: session busy or changed, skill unavailable, or not approved. Try /reload if files changed.', 'warning');
+      }
+    },
+  });
 
   pi.on('input', async (event, ctx) => {
     if (event.source === 'extension') return { action: 'continue' };

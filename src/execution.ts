@@ -50,8 +50,8 @@ function render(body: string, dir: string, args: string, names: unknown) {
   return args && !received ? `${rendered}\n\nARGUMENTS: ${args}` : rendered;
 }
 
-/** Load an already policy-approved candidate, not a route or a cached body. */
-export async function loadSkill(candidate: Candidate, args: string): Promise<string> {
+/** Read the original as data. Preview must not substitute arguments or expand commands. */
+export async function readOriginal(candidate: Candidate): Promise<string> {
   const file = resolve(candidate.file);
   if (await realpath(file) !== file) throw new Error('Skill path contains a symlink; reload skills');
   const expected = await lstat(file);
@@ -67,6 +67,12 @@ export async function loadSkill(candidate: Candidate, args: string): Promise<str
   } finally {
     await handle.close();
   }
+  return content;
+}
+
+/** Load an already policy-approved candidate, not a route or a cached body. */
+export async function loadSkill(candidate: Candidate, args: string): Promise<string> {
+  const content = await readOriginal(candidate);
   let parsed;
   try {
     parsed = parseSkill(content);
@@ -77,6 +83,6 @@ export async function loadSkill(candidate: Candidate, args: string): Promise<str
   if (!isDeepStrictEqual(metadata, candidate.metadata)) throw new Error('Skill metadata changed; reload skills');
   if (!body.trim()) throw new Error('Empty skill instructions');
   if (candidate.shellExpansion || /!`|^\s*```!/m.test(body)) throw new Error('Embedded shell expansion is unsupported');
-  const dir = dirname(file);
+  const dir = dirname(resolve(candidate.file));
   return `Resolve relative paths in this skill from its original directory: ${JSON.stringify(dir)}\n\n${render(body, dir, args, metadata.arguments)}`;
 }

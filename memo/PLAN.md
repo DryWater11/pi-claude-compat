@@ -1,6 +1,6 @@
 # Claude Fork implementation plan
 
-Status: Phases 0–3 implemented. Next: Phase 4 read-only inspector. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
+Status: Phases 0–4 implemented. Next: Phase 5 release verification. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
 
 ## 0. Prove the integration boundary
 
@@ -45,6 +45,8 @@ Status: Phases 0–3 implemented. Next: Phase 4 read-only inspector. Package: `c
 
 - Implement `/cf-skills` search, filters, detail, provenance, compatibility, preview and invocation with arguments. Route commands and UI through the same eligibility checks.
 - **Pass:** keyboard navigation, narrow screens, empty states, stale files, cancellation, blocked entries and invocation tested. No edit actions.
+
+**Phase 4 implementation notes:** `/cf-skills` is interactive only. Use `/` to search (submit an empty query to clear), `s` and `v` to cycle source and visibility, `d` for diagnostics, arrows or Page Up/Down to move, Enter for details, and Esc to go back. In details, `p` previews the original file as terminal-safe text and `r` prompts for arguments only for eligible user routes. The command rechecks session identity and uses the same invocation function as typed commands. SDK tests drive the real component with simulated terminal input; live terminal verification remains in Phase 5.
 
 ## 5. Release verification
 
