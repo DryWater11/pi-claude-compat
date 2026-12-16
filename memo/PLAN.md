@@ -1,6 +1,6 @@
 # Claude Fork implementation plan
 
-Status: Phases 0–2 implemented. Next: Phase 3 Pi integration and portable execution. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
+Status: Phases 0–3 implemented. Next: Phase 4 read-only inspector. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
 
 ## 0. Prove the integration boundary
 
@@ -23,7 +23,7 @@ Status: Phases 0–2 implemented. Next: Phase 3 Pi integration and portable exec
 - Discover personal and trusted ancestor skills, completed synced manifests, and active skill-only installations. Handle custom config roots, worktrees, missing roots, malformed files, duplicates, symlinks and stale versions. Never scan every plugin cache version as installed.
 - **Pass:** fixtures cover each source, disabled and mixed plugins, project boundaries, multiple accounts and untrusted projects. No Claude installation yields an empty registry, not an error.
 
-**Phase 1 implementation notes:** `src/discovery.ts` returns candidates only. A nonempty `.last-complete-round` plus a valid manifest is the current completion heuristic, not a documented protocol. A single cached account is used when no verified selector is supplied; multiple accounts require explicit selection. Plugin support is limited to explicitly enabled v2 cache installations or synced manifests using standard `skills/` paths. Symlinked entries and nonstandard plugin paths are skipped. The Pi adapter and package entry point remain deferred until policy checks exist.
+**Phase 1 implementation notes:** `src/discovery.ts` returns candidates only. A nonempty `.last-complete-round` plus a valid manifest is the current completion heuristic, not a documented protocol. A single cached account is used when no verified selector is supplied; multiple accounts require explicit selection. Plugin support is limited to explicitly enabled v2 cache installations or synced manifests using standard `skills/` paths. Symlinked entries and nonstandard plugin paths are skipped. Discovery does not grant invocation rights; the adapter must use the policy registry.
 
 ## 2. Policy and naming
 
@@ -38,6 +38,8 @@ Status: Phases 0–2 implemented. Next: Phase 3 Pi integration and portable exec
 - Implement the verified adapter from phase 0. Test short and qualified synced commands against identical policies, including alias conflicts. Refresh registry snapshots at startup and reload, clear stale project state, and respect Pi command discovery preferences.
 - Resolve instructions from original files, preserving relative paths. Test positional and whole arguments, directory placeholders, missing files and unsupported syntax. No discovery-time script execution.
 - **Pass:** integration tests verify listing, invocation and prompt contents independently, including name-only description omission, manual off/agent-only rejection, and native Pi behavior unchanged.
+
+**Phase 3 implementation notes:** Pi loads `src/index.ts` via the package manifest. `test/extension.test.mjs` runs actual package loading and request handling in temporary homes with a simulated provider, including late native resources, live command preferences, confirmation, untrusted headless operation, and reload. This is not a live terminal test. TypeScript checks project code with `skipLibCheck` because Pi 1.10.0's model declarations import JSON without NodeNext attributes. Body-only edits are read at invocation; changed metadata, missing files, symlink substitutions, and dynamic shell syntax require a reload or correction.
 
 ## 4. Read-only inspector
 
