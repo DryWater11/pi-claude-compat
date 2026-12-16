@@ -1,0 +1,42 @@
+# Claude Fork — Claude skills for Pi
+
+Repository and package: `claude_fork`. Inspector: `/cf-skills`. Build an installable TypeScript Pi extension, without patching Pi or requiring Claude Code to run. Claude owns the skills and configuration; Pi consumes them in place. Native Pi skills remain independent.
+
+## v1 scope
+
+- Load personal `~/.claude/skills/`, locally cached Claude.ai skills under `skills/synced/`, trusted project `.claude/skills/` from the working directory up to the repository root, and enabled, installed **skill-only** plugins. Honor `CLAUDE_CONFIG_DIR`. No recursive search into unrelated projects. Outside a repository, default to the working directory only.
+- Read relevant user and project `settings.json` and `settings.local.json`: `skillOverrides`, `enabledPlugins`, and `Skill` permission rules. Respect Pi project trust for both settings and skills. Report effective policy and its sources. Refresh at startup and `/reload`; prevent stale project state across session changes.
+- Use `/skill:<name>` for eligible skills. Native Pi wins conflicts; offer the Claude skill as `/skill:claude:<name>` without bypassing restrictions. Follow Claude naming and precedence among Claude sources, including personal over same-named root project skills, qualified nested names, `anthropic-skills:pdf` for synced Anthropic skills, and `plugin:skill` for plugin skills. Never silently replace an existing fallback name.
+- No writing, copying, migration, symlinking into Pi, or editing UI. This is a guarantee about the extension, not a filesystem sandbox for Pi tools. Future editing, if approved, will target only project `.claude/settings.local.json` visibility overrides.
+
+## Visibility contract
+
+| Effective state | Agent listing | Explicit user invocation |
+| --- | --- | --- |
+| on | name and description | yes |
+| name-only | name without description or body | yes |
+| user-invocable-only (user-only) | absent; no agent invocation | yes |
+| off | absent; no agent invocation | no, including typed commands |
+| agent-only (`user-invocable: false`) | eligible for agent use | no |
+
+Apply frontmatter (`disable-model-invocation`, `user-invocable`), applicable settings, and permission rules according to Claude semantics. Plugin skills follow plugin enablement rather than `skillOverrides`. Separate discovery from permission to invoke. Reject unsupported restrictions rather than silently weakening them. Visibility refers to the extension's catalog and invocation paths, not arbitrary file access.
+
+## User experience
+
+`/cf-skills` opens an interactive, keyboard-accessible list with name/description search, source and visibility filters, and status for disabled, conflicting, or incompatible entries. Inspect description, original path, source, command, effective settings with provenance, compatibility warnings, and a read-only `SKILL.md` preview. Invoke eligible skills with arguments through the same checks as typed commands. Inspection is not invocation. Never preview untrusted project content.
+
+Support portable Markdown instructions, `$ARGUMENTS`, positional arguments, `${CLAUDE_SKILL_DIR}`, and supporting files relative to the original skill directory. Do not automatically execute embedded shell expansions. Warn about advisory incompatibilities; block execution when required semantics cannot be preserved. Never grant tools or permissions from a skill.
+
+## Out of scope
+
+Mixed plugins, legacy `.claude/commands/`, MCP, hooks, agents, Claude runtime emulation, dynamic nested discovery on file access, network sync, authentication, installation, file watchers, managed enterprise policy, remote configuration, and extension-owned settings. No changes to Pi core.
+
+## Agreed integration decisions
+
+- Use an independent in-memory registry and interactive autocomplete. Claude entries need not appear in Pi's native startup listing or RPC `get_commands`.
+- Prefer short synced names in the UI. Accept both `/skill:pdf` and `/skill:anthropic-skills:pdf` when unambiguous. Omit conflicting short aliases and use the canonical name for policy checks.
+- Agents invoke eligible entries via `claude_skill`. For name-only entries expose only the canonical name, not descriptions, paths or bodies. Load instructions on demand after checking policy.
+- Select the active synced account using non-credential metadata. Only read completed manifests for that account. Never merge accounts. If multiple caches exist and selection is ambiguous, skip synced skills and plugins and explain why.
+- Warn on unsupported `model` preferences; ignore unknown advisory metadata. Never elevate permissions via `allowed-tools`. Block required fork isolation, agent delegation or embedded shell expansion when unsupported, and block unknown permission restrictions. Keep blocked entries inspectable with reasons.
+
+See [PLAN.md](PLAN.md) for the feasibility gate and [ARCHITECTURE.md](ARCHITECTURE.md) for adapter details.

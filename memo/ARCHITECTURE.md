@@ -1,0 +1,29 @@
+# Claude Fork — architecture (`claude_fork`)
+
+## Why not register every Claude directory with Pi?
+
+Pi 1.10.0 `resources_discover` adds resources. It cannot remove them later in that discovery pass, represent all Claude visibility states, or recover discarded duplicates. Native expansion appends arguments rather than performing Claude substitutions. Registering everything and filtering only autocomplete would leave typed commands and other discovery surfaces inconsistent.
+
+**Decision:** maintain an in-memory Claude registry referencing original paths. Do not add Claude directories to Pi's native loader. Implement native-style `/skill:` input and interactive completion through public extension events. This preserves native Pi ownership and avoids temporary skill files. Trade-off: Claude entries would not automatically appear in native startup listings, `pi.getCommands()` or RPC `get_commands`. This is an accepted limitation; document it for users.
+
+## Components
+
+1. **Source readers** return original paths, scope, identity, manifest evidence and metadata. Separate personal, trusted ancestor, cached sync, and plugin readers. Use active installation metadata, not cache directory names alone. Reject mixed plugins based on manifest declarations and auto-discovered components; supporting files inside skills are allowed. Use non-credential metadata to select the active account. Skip ambiguous multi-account caches with a diagnostic rather than merging accounts.
+2. **Settings reader** returns ordered layers with provenance, not a flattened object. Keep resolution pure. A future project-local writer would be a separate component; v1 has no writer, hidden switch or extension settings file.
+3. **Resolver** computes canonical identity before applying Pi aliases. Map unambiguous short synced aliases and qualified names to one entry, preferring the short name for display. Keep user invocation, agent listing detail, agent invocation, permission checks and compatibility separate. Evaluate permissions against original identity and arguments, not just a fallback alias. Suppress unsupported restricted routes with a diagnostic. Never override a native Pi command.
+4. **Registry** indexes immutable per-session snapshots and diagnostics. Replace on reload/session change. Gate project reads on Pi trust before accessing files. Validate invocation against the current snapshot and source path. Fail closed on stale/ambiguous state; keep independent valid sources usable.
+5. **Pi adapter** augments the agent prompt without replacing native entries. Render name-only entries separately. Provide `claude_skill` for policy-checked, on-demand loading, argument substitution and permission prompts. Do not enumerate hidden entries in the tool schema or rely on generic file reads for these checks. Intercept only owned `/skill:` names via `input`, transform eligible calls and explicitly return `handled` for blocked calls or errors. Registered extension commands run earlier; detect conflicts rather than assuming interception. Add eligible interactive completions via `ctx.ui.addAutocompleteProvider`.
+6. **Inspector** (`/cf-skills`) consumes the same registry and invocation service. Keep preview text out of agent context. Render content as data, never evaluate it. Native Pi skills independently configured to point at Claude files remain outside the extension's control; report duplicate paths.
+
+## Investigation evidence
+
+Local Claude Code 2.1.322: synced skills live beneath an account-specific directory with a `manifest.json` containing `skills` records. Synced plugins use a separate tree and manifest; component files can exist even when the manifest omits them. Installed plugin metadata uses `installed_plugins.json` version 2 with scoped installation records. User-local `settings.local.json` contains qualified synced skill overrides. No account identifiers or user file contents are needed in fixtures.
+
+Pi 1.10.0 references relative to the installed package (verify against future versions):
+
+- `dist/core/resource-loader.js:346–360`, `dist/core/skills.js:322–359`: additive discovery and duplicate handling.
+- `dist/core/agent-session.js:1744–1807,1871–1905`, `dist/core/extensions/runner.js:1216–1250`: command ordering, expansion, input error handling.
+- `dist/core/extensions/types.d.ts:167,264,314,763–769`, `dist/core/system-prompt.js:105–126`: completion, trust and prompt integration.
+- `dist/modes/rpc/rpc-mode.js:569–577`: native RPC command enumeration.
+
+Claude references: [skills](https://code.claude.com/docs/en/skills), [settings](https://code.claude.com/docs/en/settings), [permissions](https://code.claude.com/docs/en/permissions). Local storage formats are implementation details; test unknown versions explicitly.

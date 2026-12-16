@@ -1,0 +1,39 @@
+# Claude Fork implementation plan
+
+Status: requirements agreed; awaiting implementation approval. Package: `claude_fork`. Target the installed Pi 1.10.0 and Claude Code 2.1.322 layouts first. Use synthetic fixtures, not copies of real user data.
+
+## 0. Prove the integration boundary
+
+- Verify Pi lifecycle, trust, native skill ordering, command completion, typed invocation, agent listing, and reload behavior using a minimal isolated extension after approval.
+- Exercise each row of the `design.md` visibility table, including manually typed hidden names. Test `/skill:claude:review` with a native `review`, arguments, and an already occupied fallback. Verify the independent registry, interactive completion and `claude_skill` tool. Check that name-only entries expose no descriptions or paths, including through the tool schema.
+- Pin down Claude settings precedence (especially user-local vs shared project), frontmatter combinations, rule matching and synced account selection. Record evidence separately from proposed defaults.
+- **Gate:** if exact visibility or native interaction cannot be achieved with public APIs, show the failing case and agree on a fallback before building the rest. No Pi patches.
+
+## 1. Package and discovery
+
+- Scaffold the TypeScript Pi package and test runner. Separate filesystem readers from pure resolution. Use minimal dependencies.
+- Discover personal and trusted ancestor skills, completed synced manifests, and active skill-only installations. Handle custom config roots, worktrees, missing roots, malformed files, duplicates, symlinks and stale versions. Never scan every plugin cache version as installed.
+- **Pass:** fixtures cover each source, disabled and mixed plugins, project boundaries, multiple accounts and untrusted projects. No Claude installation yields an empty registry, not an error.
+
+## 2. Policy and naming
+
+- Build a registry with source identity, scope, canonical name, invocation name, permissions, effective visibility, explanations and compatibility diagnostics.
+- Test overrides, frontmatter, `Skill` allow/ask/deny rules, plugin enablement, qualified names, native collisions and aliases. Do not apply Claude rules to independent Pi skills.
+- **Pass:** table-driven tests verify both positive and negative access for user and agent, including aliases. Invalid policy cannot silently enable restricted skills.
+
+## 3. Pi integration and portable execution
+
+- Implement the verified adapter from phase 0. Test short and qualified synced commands against identical policies, including alias conflicts. Refresh registry snapshots at startup and reload, clear stale project state, and respect Pi command discovery preferences.
+- Resolve instructions from original files, preserving relative paths. Test positional and whole arguments, directory placeholders, missing files and unsupported syntax. No discovery-time script execution.
+- **Pass:** integration tests verify listing, invocation and prompt contents independently, including name-only description omission, manual off/agent-only rejection, and native Pi behavior unchanged.
+
+## 4. Read-only inspector
+
+- Implement `/cf-skills` search, filters, detail, provenance, compatibility, preview and invocation with arguments. Route commands and UI through the same eligibility checks.
+- **Pass:** keyboard navigation, narrow screens, empty states, stale files, cancellation, blocked entries and invocation tested. No edit actions.
+
+## 5. Release verification
+
+- Run tests in isolated homes and trusted/untrusted repositories. Compare directory contents before and after inspection, invocation preparation and reload. Ensure no Claude file writes, Pi skill copies, network sync, or unexpected child processes by the extension.
+- Document installation, supported versions, reload, conflict rules, unsupported features and troubleshooting. Perform an opt-in local smoke test without invoking real skill scripts.
+- **Pass:** clean install and uninstall leave native skills intact. Publish only after separate approval.
