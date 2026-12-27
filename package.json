@@ -2,6 +2,7 @@
   "name": "pi-claude-compat",
   "version": "0.1.0",
   "description": "Claude Compat — read-only Claude skills for Pi",
+  "license": "MIT",
   "type": "module",
   "private": true,
   "engines": { "node": ">=22.19.0" },
