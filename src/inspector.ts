@@ -1,5 +1,6 @@
+import { stripVTControlCharacters } from 'node:util';
 import type { ExtensionContext } from '@earendil-works/pi-coding-agent';
-import { parseKey, truncateToWidth, wrapTextWithAnsi } from '@earendil-works/pi-tui';
+import { parseKey, truncateToWidth, visibleWidth, wrapTextWithAnsi } from '@earendil-works/pi-tui';
 import { readOriginal } from './execution.ts';
 import { details, filterEntries, sources, status, visibilities, type Entry } from './inspection.ts';
 import type { buildRegistry } from './registry.ts';
@@ -10,6 +11,15 @@ type Action = 'back' | 'open' | 'search' | 'source' | 'visibility' | 'diagnostic
 // File text, including terminal escapes and bidi controls, is data, not TUI markup.
 function plain(value: string) {
   return value.replaceAll('\t', '    ').replace(/[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu, '�');
+}
+
+// Pad plain cells into columns, without the colour resets truncation adds.
+// Only the first column shrinks, so the others stay visible in narrow terminals.
+function align(rows: string[][], width: number) {
+  const widths = (rows[0] ?? []).map((_, i) => Math.max(...rows.map(row => visibleWidth(row[i]))));
+  const others = widths.slice(1).reduce((sum, w) => sum + w + 2, 0);
+  widths[0] = Math.min(widths[0], Math.max(8, width - others));
+  return rows.map(row => row.map((cell, i) => stripVTControlCharacters(truncateToWidth(cell, widths[i], '…', true))));
 }
 
 export async function inspectSkills(ctx: ExtensionContext, registry: Registry, nativePaths: Set<string>, active: () => boolean) {
@@ -23,9 +33,10 @@ export async function inspectSkills(ctx: ExtensionContext, registry: Registry, n
   }
 
   // Each dialog owns one viewport. Keep only the list selection across dialogs.
-  function screen(title: string, rows: string[], help: string, keys: Record<string, Action>, list = false) {
+  function screen(title: string, rows: string[] | string[][], help: string, keys: Record<string, Action>, list = false) {
     check();
-    const text = rows.map(plain);
+    const cells = rows.map(row => [row].flat().map(plain));
+    const text = cells.map(row => row.join('  '));
     return ctx.ui.custom<Action>((tui, theme, kb, done) => {
       let offset = 0, page = 1, width = 0, lines = text;
       function limit() { return Math.max(0, lines.length - (list ? 1 : page)); }
@@ -34,8 +45,10 @@ export async function inspectSkills(ctx: ExtensionContext, registry: Registry, n
         render(columns) {
           if (!active()) return [truncateToWidth('Session changed. Esc to exit.', columns)];
           const w = Math.max(1, columns);
-          if (!list && width !== w) {
-            lines = text.flatMap(line => line ? wrapTextWithAnsi(line, Math.max(2, w)) : ['']);
+          if (width !== w) {
+            lines = list
+              ? align(cells, w - 2).map(row => row.join('  '))
+              : text.flatMap(line => line ? wrapTextWithAnsi(line, Math.max(2, w)) : ['']);
             width = w;
           }
           const hints = wrapTextWithAnsi(help, Math.max(2, w));
@@ -71,7 +84,7 @@ export async function inspectSkills(ctx: ExtensionContext, registry: Registry, n
   while (true) {
     const entries = filterEntries(registry.entries, query, sources[source], visibilities[visibility]);
     const action = await screen(`Claude skills${query ? ` / ${query}` : ''}`,
-      entries.map(e => `${e.canonical}  [${status(e)}]  ${e.candidate.origin.kind}`),
+      entries.map(e => [e.canonical, status(e), e.candidate.origin.kind]),
       `/ search · s source: ${sources[source]} · v visibility: ${visibilities[visibility]} · d diagnostics (${diagnostics.length}) · ↑↓ move · Enter details · Esc close`,
       { '/': 'search', s: 'source', v: 'visibility', d: 'diagnostics' }, true);
     check();
