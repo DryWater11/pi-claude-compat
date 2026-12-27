@@ -21,7 +21,8 @@ function assignNames(candidates: Candidate[], native: Set<string>) {
     }
     let canonical = declared;
     if (origin.kind === 'plugin') canonical = `${origin.pluginName}:${declared}`;
-    if (origin.kind === 'synced' && origin.source === 'anthropic') canonical = `anthropic-skills:${name}`;
+    // Claude Code and its settings use this namespace for every synced skill, whatever its manifest source.
+    if (origin.kind === 'synced') canonical = `anthropic-skills:${name}`;
     if (origin.kind === 'project' && origin.relativeDir) {
       const parts = origin.relativeDir.split(/[\\/]/);
       if (!parts.every(validName)) {

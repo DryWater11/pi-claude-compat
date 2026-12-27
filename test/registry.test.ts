@@ -61,6 +61,16 @@ test('canonical overrides control both synced routes; agent receives one qualifi
   assert.equal(registry([synced, skill('pdf')]).resolve('pdf', 'user').entry?.candidate.origin.kind, 'personal');
 });
 
+test('every synced source uses the anthropic-skills name that Claude settings use', () => {
+  for (const source of ['anthropic', 'anthropic-example', 'custom']) {
+    const docs = skill('docs', {}, { kind: 'synced', source });
+    const off = registry([docs], [layer({ skillOverrides: { 'anthropic-skills:docs': 'off' } })]);
+    assert.deepEqual(off.userNames, [], source);
+    assert.deepEqual(off.agentListing, [], source);
+    assert.deepEqual(registry([docs]).userNames.sort(), ['anthropic-skills:docs', 'docs'], source);
+  }
+});
+
 test('native precedence, namespace collisions, personal over project and qualified nested names', () => {
   const project = skill('review', {}, { kind: 'project', relativeDir: '' });
   const candidates = [project, nested, skill('code', { name: 'review' }), plugin];
