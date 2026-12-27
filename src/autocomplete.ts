@@ -1,5 +1,8 @@
 import { fuzzyFilter, type AutocompleteProvider } from '@earendil-works/pi-tui';
 
+const PREFIX = 'skill:';
+const bare = (value: string) => value.startsWith(PREFIX) ? value.slice(PREFIX.length) : value;
+
 /** Merge only slash-command suggestions. File and argument completion stay with Pi. */
 export function withSkills(current: AutocompleteProvider, names: () => string[]): AutocompleteProvider {
   return {
@@ -7,7 +10,7 @@ export function withSkills(current: AutocompleteProvider, names: () => string[])
     applyCompletion(lines, row, col, item, prefix) {
       // Pi treats an additional slash in a nested namespace as a file path.
       if (row === 0 && prefix.startsWith('/') && prefix.slice(1).includes('/') &&
-          item.value.startsWith('skill:') && names().includes(item.value.slice(6))) {
+          names().includes(bare(item.value))) {
         const result = [...lines];
         const command = `/${item.value} `;
         result[row] = command + lines[row].slice(col);
@@ -23,11 +26,16 @@ export function withSkills(current: AutocompleteProvider, names: () => string[])
           (original && original.prefix !== prefix)) return original;
       const query = prefix.slice(1);
       const existing = new Set(original?.items.map(item => item.value));
-      const matches = fuzzyFilter(names(), query, name => `skill:${name}`);
-      const extra = matches.map(name => `skill:${name}`).filter(value => !existing.has(value))
+      // Offer the short form unless the prefix was typed or Pi has its own command with that name.
+      const extra = fuzzyFilter(names().filter(name => !existing.has(PREFIX + name)), bare(query), name => name)
+        .map(name => query.startsWith(PREFIX) || existing.has(name) ? PREFIX + name : name)
         .map(value => ({ label: value, value }));
       if (!extra.length) return original;
-      return { prefix, items: [...(original?.items ?? []), ...extra] };
+      // Enter runs the first item, so a name typed in full must not lose to a fuzzy match.
+      const rank = ({ value }: { value: string }) =>
+        value === query ? 0 : bare(value) === bare(query) ? 1 : bare(value).startsWith(bare(query)) ? 2 : 3;
+      const items = [...(original?.items ?? []), ...extra].sort((a, b) => rank(a) - rank(b));
+      return { prefix, items };
     },
   };
 }

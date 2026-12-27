@@ -53,10 +53,14 @@ test('Pi loads the Claude Compat package and enforces policy on actual requests'
   };
   const save = () => writeFile(join(config, 'settings.json'), JSON.stringify(settings));
   await save();
+  let commandRuns = 0;
+  await mkdir(join(agentDir, 'prompts'), { recursive: true });
+  await writeFile(join(agentDir, 'prompts', 'auto.md'), 'TEMPLATE-auto');
   const resourceLoader = new DefaultResourceLoader({
     cwd, agentDir, settingsManager, additionalExtensionPaths: [packageRoot],
     extensionFactories: [pi => {
       pi.registerProvider(faux.provider);
+      pi.registerCommand('brief', { handler: async () => { commandRuns++; } });
       pi.on('resources_discover', () => ({ skillPaths: [dirname(late)] }));
     }],
   });
@@ -123,9 +127,10 @@ test('Pi loads the Claude Compat package and enforces policy on actual requests'
     'skill:anthropic-skills:pdf', 'skill:brief', 'skill:claude:review', 'skill:confirm', 'skill:manual',
     'skill:normal', 'skill:pdf', 'skill:project', 'skill:review',
   ]);
-  assert.ok((await completions('/nor')).includes('skill:normal'));
+  assert.ok((await completions('/nor')).includes('normal'));
   settingsManager.setEnableSkillCommands(false);
   assert.deepEqual(await completions('/skill:nor'), []);
+  assert.deepEqual(await completions('/nor'), []);
 
   let request;
   async function submit(input, options) {
@@ -160,6 +165,18 @@ test('Pi loads the Claude Compat package and enforces policy on actual requests'
   assert.match(await submit('/skill:review'), /NATIVE-REVIEW/);
   assert.match(await submit('/skill:claude:review test'), /BODY-review: test/);
   assert.match(await submit('/skill:manual'), /BODY-manual/);
+  // The same routes work without the prefix. Pi's own commands and templates, and ordinary text, are left alone.
+  assert.match(await submit('/normal two words'), /BODY-normal: two words/);
+  assert.match(await submit('/anthropic-skills:pdf report'), /BODY-synced\/account\/pdf: report/);
+  assert.match(await submit('/claude:review test'), /BODY-review: test/);
+  assert.match(await submit('/auto'), /TEMPLATE-auto/);
+  assert.match(await submit('/skill:brief'), /BODY-brief/);
+  await blocked('/brief');
+  assert.equal(commandRuns, 1);
+  for (const text of ['/etc/hosts is a file', '/unknown text', '/review text', 'see /normal']) {
+    assert.ok((await submit(text)).includes(text), text);
+  }
+  await blocked('/hidden');
   await blocked('/skill:hidden');
   await blocked('/skill:auto');
   await blocked('/skill:confirm');
@@ -218,7 +235,7 @@ test('Pi loads the Claude Compat package and enforces policy on actual requests'
   await blocked('/skill:manual');
   await blocked('/skill:pdf');
   await blocked('/skill:anthropic-skills:pdf');
-  assert.equal(notices.length, 8);
+  assert.equal(notices.length, 10);
   assert.deepEqual(errors, []);
 
   // A print-mode session has no UI. An ask must never be auto-approved;

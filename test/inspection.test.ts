@@ -65,7 +65,7 @@ test('synced details prefer short commands and retain user-visible evidence for 
   const lines = details(entry);
   for (const line of [
     'Description: Read Documents', 'Source: synced (anthropic)', 'Path: /skills/pdf/SKILL.md',
-    'Command: /skill:pdf', 'Aliases: /skill:anthropic-skills:pdf', 'User: ask', 'Agent: ask (listing: name-only)',
+    'Command: /pdf', 'Aliases: /skill:pdf, /anthropic-skills:pdf', 'User: ask', 'Agent: ask (listing: name-only)',
     'Override: name-only', 'skillOverrides: off from /user/settings.json',
     'skillOverrides: name-only from /repo/settings.local.json', 'Permission: ask Skill(pdf) from /repo/settings.local.json',
   ]) assert.ok(lines.includes(line), line);
@@ -79,7 +79,7 @@ test('plugin evidence distinguishes usable native fallback, warnings and occupie
   assert.equal(status(entry), 'on · fallback · warning');
   const lines = details(entry);
   assert.ok(lines.includes('Source: plugin tools (tools@local, project)'));
-  assert.ok(lines.includes('Command: /skill:claude:tools:review'));
+  assert.ok(lines.includes('Command: /claude:tools:review'));
   assert.match(lines.join('\n'), /Native Pi owns \/skill:tools:review/);
   assert.match(lines.join('\n'), /skillOverrides do not apply/);
   assert.equal(lines.filter(line => line.startsWith('Warning:')).length, 2);

@@ -37,7 +37,7 @@ Start a new Pi session without `-e`. Keep the checkout and its dependencies in p
 | `r` in details | Invoke an eligible skill. Enter optional arguments and press Enter to submit a user message. |
 | Esc | Cancel or go back. |
 
-You can also type `/skill:review src/` directly. Native Pi commands win collisions; look for `/skill:claude:review` in the inspector. If that fallback is occupied, the conflicting Claude entry is unavailable. Personal skills win over same-named root project skills. Nested project names include the relative directory, e.g. `/skill:apps/web:review`. Plugins use `/skill:plugin:skill`. For synced Anthropic skills, `/skill:pdf` and `/skill:anthropic-skills:pdf` share policy; the short alias is omitted on conflict.
+You can also type `/review src/` directly. The longer `/skill:review` works too, and is the one to use when Pi has its own command or prompt template called `review`. A native Pi skill called `review` keeps `/skill:review`; the Claude one becomes `/claude:review`. If that fallback is occupied, the conflicting Claude entry is unavailable. Personal skills win over same-named root project skills. Nested project names include the relative directory, e.g. `/apps/web:review`. Plugins use `/plugin:skill`. For synced skills, `/pdf` and `/anthropic-skills:pdf` share policy, set in `skillOverrides` under `anthropic-skills:pdf`; the short alias is omitted on conflict.
 
 Run `/reload` after changing settings, installing skills or updating caches. Discovery and policy are snapshots, not file watchers. Body-only edits are read at invocation; changed metadata, missing files and unsafe paths can prevent loading until corrected and reloaded.
 

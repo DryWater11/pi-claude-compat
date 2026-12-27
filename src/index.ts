@@ -95,10 +95,11 @@ export default function claudeCompat(pi: ExtensionAPI) {
 
   pi.on('input', async (event, ctx) => {
     if (event.source === 'extension') return { action: 'continue' };
-    const match = /^\/skill:(\S+)\s*([\s\S]*)$/.exec(event.text);
-    if (!match || pi.getCommands().some(c => c.name === `skill:${match[1]}`)) return { action: 'continue' };
+    // The prefix is optional. Extension commands ran before this event; Pi's templates and native skills keep their names.
+    const match = /^\/((?:skill:)?(\S+))\s*([\s\S]*)$/.exec(event.text);
+    if (!match || pi.getCommands().some(c => c.name === match[1])) return { action: 'continue' };
     try {
-      const text = await invoke(ctx, 'user', match[1], match[2]);
+      const text = await invoke(ctx, 'user', match[2], match[3]);
       if (text === undefined) return { action: 'continue' };
       return { action: 'transform', text, images: event.images };
     } catch {

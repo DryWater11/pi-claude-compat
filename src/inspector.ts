@@ -124,7 +124,7 @@ export async function inspectSkills(ctx: ExtensionContext, registry: Registry, n
         await screen('SKILL.md · read-only', raw.split(/\r?\n/), scroll, {});
       }
       if (choice === 'run' && name) {
-        const args = await ctx.ui.input(`/skill:${name} — arguments`, 'Enter to invoke, Esc to cancel');
+        const args = await ctx.ui.input(`/${name} — arguments`, 'Enter to invoke, Esc to cancel');
         check();
         if (args !== undefined) return { name, args };
       }

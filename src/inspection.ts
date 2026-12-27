@@ -65,9 +65,9 @@ export function details(entry: Entry): string[] {
     `Source: ${sourceLabel(entry)}`,
     `Path: ${candidate.file}`,
     `Canonical name: ${canonical}`,
-    `Command: ${primary ? `/skill:${primary}` : 'unavailable'}`,
+    `Command: ${primary ? `/${primary}` : 'unavailable'}`,
   ];
-  if (aliases.length) lines.push(`Aliases: ${aliases.map(name => `/skill:${name}`).join(', ')}`);
+  if (primary) lines.push(`Aliases: ${[`skill:${primary}`, ...aliases].map(name => `/${name}`).join(', ')}`);
   if (hasFallback(entry)) lines.push(`Conflict: Native Pi owns /skill:${canonical}; using Claude fallback`);
   if (conflict) lines.push(`Conflict: ${conflict}`);
   lines.push(`Visibility: ${visibility}`, `User: ${user}`, `Agent: ${agent} (listing: ${policy.listing})`);
