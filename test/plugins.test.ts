@@ -98,7 +98,7 @@ test('unsafe paths, symlinks and malformed records do not hide unrelated valid p
   f.enabledPlugins['outside@market'] = true;
   const linked = await f.install('linked');
   await rm(join(linked, 'skills'), { recursive: true });
-  await symlink(join(good, 'skills'), join(linked, 'skills'), 'dir');
+  await symlink(join(good, 'skills'), join(linked, 'skills'), 'junction');
   await file(join(await f.install('broken'), '.claude-plugin', 'plugin.json'), '{');
   f.installations.bad = [null];
   await f.save();

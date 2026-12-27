@@ -108,7 +108,7 @@ test('custom config, no Git ancestor, malformed metadata and symlink escape', as
   await skill(configDir, 'custom');
   await skill(local, 'bad', '---\nuser-invocable: [bad\n---\nbody');
   await skill(local, 'good', '---\r\nuser-invocable: false\r\n---\r\nbody');
-  await symlink(join(config, 'skills/outside'), join(cwd, '.claude/skills/link'));
+  await symlink(join(config, 'skills/outside'), join(cwd, '.claude/skills/link'), 'junction');
   const result = await discover({ ...options, configDir });
   assert.deepEqual(result.candidates.map(s => s.name), ['custom', 'good']);
   assert.equal(result.candidates[1].metadata['user-invocable'], false);

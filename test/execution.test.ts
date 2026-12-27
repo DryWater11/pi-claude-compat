@@ -65,15 +65,22 @@ test('rejects stale nested metadata, malformed, empty and missing files', async 
   await assert.rejects(loadSkill(candidate, ''), /ENOENT/);
 });
 
-test('rejects file and directory symlink replacements even with identical contents', async t => {
-  const { candidate, file, dir } = await fixture(t, 'body');
+test('rejects a file symlink replacement even with identical contents', async t => {
+  const { candidate, file } = await fixture(t, 'body');
   await rename(file, file + '.saved');
-  await symlink(file + '.saved', file);
+  try {
+    await symlink(file + '.saved', file);
+  } catch (error) {
+    if ((error as NodeJS.ErrnoException).code !== 'EPERM') throw error;
+    return t.skip('creating file symlinks needs Developer Mode or elevation on Windows');
+  }
   await assert.rejects(loadSkill(candidate, ''), /symlink/);
-  await rm(file);
-  await rename(file + '.saved', file);
+});
+
+test('rejects a directory symlink replacement even with identical contents', async t => {
+  const { candidate, dir } = await fixture(t, 'body');
   await rename(dir, dir + '.saved');
-  await symlink(dir + '.saved', dir, 'dir');
+  await symlink(dir + '.saved', dir, 'junction');
   await assert.rejects(loadSkill(candidate, ''), /symlink/);
 });
 

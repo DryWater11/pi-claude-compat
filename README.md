@@ -2,7 +2,7 @@
 
 Use locally installed Claude skills in Pi without importing them into Pi's skill directories. Claude Compat is a TypeScript extension, not a fork of Pi. It builds a read-only, in-memory catalog and loads instructions from the original `SKILL.md` when you invoke a skill.
 
-Tested with **Pi 1.10.0** and Node 26.2.0 on Linux. The package requires Node ≥22.19. The local cache reader targets the layout observed in Claude Code 2.1.322; Claude Code does not need to be running. No published npm package is required.
+Tested with **Pi 1.12.0** and Node 24.11.1 on Windows 11, and earlier with Pi 1.10.0 and Node 26.2.0 on Linux. The package requires Node ≥22.19. The local cache reader targets the layout observed in Claude Code 2.1.322; Claude Code does not need to be running. No published npm package is required.
 
 ## Try it
 
@@ -80,4 +80,4 @@ npm run probe
 npm run smoke
 ```
 
-Tests use temporary homes and synthetic fixtures. `probe` uses an installed Pi 1.10.0 release (set `PI_RELEASE` to its directory containing `node_modules`). `smoke` requires Python 3 and a POSIX pseudo-terminal. It runs the checkout's Pi CLI offline in a temporary home, installs and removes the local package, checks native skill registration and previews a synthetic skill without a model. See [architecture](memo/ARCHITECTURE.md) for verification boundaries and the [roadmap](memo/PLAN.md) for open goals.
+Tests use temporary homes and synthetic fixtures. On Windows, the file-symlink test is skipped unless the account may create symlinks. `probe` and `smoke` are POSIX-only and have not been verified with Pi 1.12. `probe` uses an installed Pi 1.10.0 release (set `PI_RELEASE` to its directory containing `node_modules`). `smoke` requires Python 3 and a POSIX pseudo-terminal. It runs the checkout's Pi CLI offline in a temporary home, installs and removes the local package, checks native skill registration and previews a synthetic skill without a model. See [architecture](memo/ARCHITECTURE.md) for verification boundaries and the [roadmap](memo/PLAN.md) for open goals.
