@@ -87,7 +87,12 @@ test('rejects a directory symlink replacement even with identical contents', asy
 test('rechecks inline and fenced shell injection without treating ordinary Markdown as dynamic', async t => {
   const { candidate, file } = await fixture(t, '```bash\necho example\n```');
   assert.ok((await loadSkill(candidate, '')).endsWith('```bash\necho example\n```'));
-  for (const body of ['Status: !`echo example`', 'Status:\n  ```!\necho example\n```']) {
+  // Claude Code only expands ! at the start of a line or after whitespace.
+  for (const body of ['Unquoted, it gives `#VALUE!`.', 'KEY=!`echo example`']) {
+    await writeFile(file, body);
+    assert.ok((await loadSkill(candidate, '')).endsWith(body));
+  }
+  for (const body of ['Status: !`echo example`', '!`echo example`', 'Status:\n!`echo example`', 'Status:\t!`echo example`', 'Status:\n  ```!\necho example\n```']) {
     await writeFile(file, body);
     await assert.rejects(loadSkill(candidate, ''), /shell expansion/);
   }

@@ -1,7 +1,7 @@
 import { constants, lstat, open, realpath } from 'node:fs/promises';
 import { dirname, resolve } from 'node:path';
 import { isDeepStrictEqual } from 'node:util';
-import { parseSkill, type Candidate } from './discovery.ts';
+import { hasShellExpansion, parseSkill, type Candidate } from './discovery.ts';
 
 // Group words only. Operators, command substitutions and variables are data.
 function splitArgs(args: string): string[] {
@@ -82,7 +82,7 @@ export async function loadSkill(candidate: Candidate, args: string): Promise<str
   const { metadata, body } = parsed;
   if (!isDeepStrictEqual(metadata, candidate.metadata)) throw new Error('Skill metadata changed; reload skills');
   if (!body.trim()) throw new Error('Empty skill instructions');
-  if (candidate.shellExpansion || /!`|^\s*```!/m.test(body)) throw new Error('Embedded shell expansion is unsupported');
+  if (candidate.shellExpansion || hasShellExpansion(body)) throw new Error('Embedded shell expansion is unsupported');
   const dir = dirname(resolve(candidate.file));
   return `Resolve relative paths in this skill from its original directory: ${JSON.stringify(dir)}\n\n${render(body, dir, args, metadata.arguments)}`;
 }

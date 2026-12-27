@@ -88,7 +88,7 @@ test('registry blocks shell expansion without retaining bodies; permission rules
   const { config, file, skill, options } = await fixture(t);
   await skill(config, 'inline', '---\nname: inline\n---\nStatus: !`example`');
   await skill(config, 'block', '```!\nexample\n```');
-  await skill(config, 'normal', '```sh\nexample\n```');
+  await skill(config, 'normal', '```sh\nexample\n```\nShows `#VALUE!`. KEY=!`example`');
   await file(join(config, 'settings.json'), { permissions: { ask: [' Skill(normal *) '] } });
   const result = await discover(options);
   assert.doesNotMatch(JSON.stringify(result), /example/);

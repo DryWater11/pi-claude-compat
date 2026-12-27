@@ -25,6 +25,11 @@ export interface Discovery {
   diagnostics: string[];
 }
 
+/** Claude Code expands inline commands only at the start of a line or after whitespace. */
+export function hasShellExpansion(body: string) {
+  return /(?:^|\s)!`|^\s*```!/m.test(body);
+}
+
 export function parseSkill(content: string) {
   if (!/^\uFEFF?---[ \t]*\r?\n/.test(content)) return { metadata: {}, body: content };
   const match = /^\uFEFF?---[ \t]*\r?\n([\s\S]*?)^---[ \t]*\r?$/m.exec(content);
@@ -54,7 +59,7 @@ export async function discover(options: DiscoveryOptions): Promise<Discovery> {
       if (!content?.trim()) throw new Error(`Missing or empty skill: ${file}`);
       try {
         const { metadata, body } = parseSkill(content);
-        candidates.push({ name, file, origin, metadata, shellExpansion: /!`|^\s*```!/m.test(body) });
+        candidates.push({ name, file, origin, metadata, shellExpansion: hasShellExpansion(body) });
       } catch {
         diagnostics.push(`Malformed skill frontmatter: ${file}`);
       }
