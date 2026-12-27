@@ -2,9 +2,19 @@
 
 Use locally installed Claude skills in Pi without importing them into Pi's skill directories. Claude Compat is a TypeScript extension, not a fork of Pi. It builds a read-only, in-memory catalog and loads instructions from the original `SKILL.md` when you invoke a skill.
 
-Tested with **Pi 1.12.0** and Node 24.11.1 on Windows 11, and earlier with Pi 1.10.0 and Node 26.2.0 on Linux. The package requires Node ≥22.19. The local cache reader targets the layout observed in Claude Code 2.1.322; Claude Code does not need to be running. No published npm package is required.
+Tested with **Pi 1.12.0** and Node 24.11.1 on Windows 11, and earlier with Pi 1.10.0 and Node 26.2.0 on Linux. The package requires Node ≥22.19. The local cache reader targets the layout observed in Claude Code 2.1.322; Claude Code does not need to be running. It installs from GitHub; there is no npm package.
 
-## Try it
+## Install
+
+```sh
+pi install git:github.com/DryWater11/pi-claude-compat
+pi update git:github.com/DryWater11/pi-claude-compat
+pi remove git:github.com/DryWater11/pi-claude-compat
+```
+
+These install, update and uninstall it. Start a new Pi session afterwards, then enter `/claude-skills`.
+
+## Run from a checkout
 
 From this checkout, with Pi on your PATH:
 
@@ -15,7 +25,7 @@ pi -e .
 
 Enter `/claude-skills`. To try it in a different project, launch Pi there with `pi -e /absolute/path/to/pi-claude-compat`. The working directory and Pi's trust decision determine which project skills are visible. `-e` is for one session.
 
-For a persistent installation, run the following from the checkout after `npm ci`:
+To install the checkout itself instead of the GitHub version, run the following from the checkout after `npm ci`:
 
 ```sh
 pi install "$PWD"
@@ -67,7 +77,7 @@ Portable Markdown supports `$ARGUMENTS`, `$0`, `$ARGUMENTS[0]`, declared argumen
 ## Troubleshooting
 
 - **Missing `/claude-skills`:** use interactive Pi, check `pi list` or retry with `-e` and an absolute path, and check startup errors. Run `npm ci` after dependency updates.
-- **Missing skill:** clear filters and check `d`, project trust, config root, sync completion and plugin enablement. Symlinks and malformed files can be rejected. Fix invalid settings at the source, then `/reload`.
+- **Missing skill:** clear filters and check `d`, project trust, config root, sync completion and plugin enablement. Linked skill folders (symlinks and Windows junctions) are not followed, and malformed files are rejected. Fix invalid settings at the source, then `/reload`.
 - **Missing autocomplete:** check Pi's skill command preference. Claude entries are not registered as native Pi skills; don't rely on the startup list or RPC `get_commands`. The agent catalog requires the `claude_skill` tool to be active.
 - **Cannot invoke:** inspect the entry's user/agent decisions, override paths, conflicts and blocked reasons. The inspector can show unavailable entries without making them callable.
 
