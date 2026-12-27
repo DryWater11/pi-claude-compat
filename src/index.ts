@@ -26,7 +26,7 @@ function sessionRegistry(pi: ExtensionAPI, discovery: Discovery) {
   };
 }
 
-export default function claudeFork(pi: ExtensionAPI) {
+export default function claudeCompat(pi: ExtensionAPI) {
   let current: ReturnType<typeof sessionRegistry> | undefined;
 
   pi.on('session_shutdown', () => { current = undefined; });
@@ -55,7 +55,7 @@ export default function claudeFork(pi: ExtensionAPI) {
     if (decision === 'unowned') return undefined;
     if (!entry || decision === 'deny') throw new Error('Unavailable');
     if (decision === 'ask') {
-      if (!ctx.hasUI || !await ctx.ui.confirm('Claude Fork', `Allow ${actor} to invoke ${entry.canonical}?\n${JSON.stringify(args)}`, { signal })) {
+      if (!ctx.hasUI || !await ctx.ui.confirm('Claude Compat', `Allow ${actor} to invoke ${entry.canonical}?\n${JSON.stringify(args)}`, { signal })) {
         throw new Error('Confirmation required');
       }
     }
@@ -65,15 +65,15 @@ export default function claudeFork(pi: ExtensionAPI) {
     signal?.throwIfAborted();
     if (current?.() !== registry) throw new Error('Session changed');
     if (entry.policy.warnings.length) {
-      ctx.ui.notify(`Claude Fork (${entry.canonical}): ${entry.policy.warnings.join('; ')}`, 'warning');
+      ctx.ui.notify(`Claude Compat (${entry.canonical}): ${entry.policy.warnings.join('; ')}`, 'warning');
     }
     return instructions;
   }
 
-  pi.registerCommand('cf-skills', {
+  pi.registerCommand('claude-skills', {
     description: 'Browse Claude skills, inspect settings and preview or invoke a skill',
     async handler(_args, ctx) {
-      if (ctx.mode !== 'tui') return ctx.ui.notify('Claude Fork: /cf-skills requires interactive mode.', 'warning');
+      if (ctx.mode !== 'tui') return ctx.ui.notify('Claude Compat: /claude-skills requires interactive mode.', 'warning');
       try {
         const registry = current?.();
         if (!registry) throw new Error('No active registry');
@@ -88,7 +88,7 @@ export default function claudeFork(pi: ExtensionAPI) {
         if (!text || !active() || !ctx.isIdle()) throw new Error('Unavailable');
         pi.sendUserMessage(text, { expandPromptTemplates: false });
       } catch {
-        ctx.ui.notify('Claude Fork: session busy or changed, skill unavailable, or not approved. Try /reload if files changed.', 'warning');
+        ctx.ui.notify('Claude Compat: session busy or changed, skill unavailable, or not approved. Try /reload if files changed.', 'warning');
       }
     },
   });
@@ -103,7 +103,7 @@ export default function claudeFork(pi: ExtensionAPI) {
       return { action: 'transform', text, images: event.images };
     } catch {
       // Throwing from input lets Pi process the original command. Consume it instead.
-      ctx.ui.notify('Claude Fork: skill unavailable, changed, or not approved. Try /reload if files changed.', 'warning');
+      ctx.ui.notify('Claude Compat: skill unavailable, changed, or not approved. Try /reload if files changed.', 'warning');
       return { action: 'handled' };
     }
   });

@@ -6,8 +6,8 @@ import { test } from 'node:test';
 
 // node --test runs this file in its own process. Isolate the SDK before importing it.
 const packageRoot = resolve(import.meta.dirname, '..');
-test('Pi loads the Claude Fork package and enforces policy on actual requests', async t => {
-  const home = await mkdtemp(join(await realpath(tmpdir()), 'claude-fork-sdk-'));
+test('Pi loads the Claude Compat package and enforces policy on actual requests', async t => {
+  const home = await mkdtemp(join(await realpath(tmpdir()), 'pi-claude-compat-sdk-'));
   const cwd = join(home, 'workspace');
   const agentDir = join(home, 'agent');
   const config = join(home, 'config');
@@ -74,7 +74,7 @@ test('Pi loads the Claude Fork package and enforces policy on actual requests', 
     keys.push(...sequence);
     answers.push(...inputs);
     frames.length = 0;
-    await session.prompt('/cf-skills');
+    await session.prompt('/claude-skills');
     assert.deepEqual(dialogErrors, []);
     assert.deepEqual(keys, []);
     assert.deepEqual(answers, []);
@@ -201,7 +201,7 @@ test('Pi loads the Claude Fork package and enforces policy on actual requests', 
   keys.push('/', enter, 'r');
   answers.push('desc-manual', 'from inspector');
   faux.setResponses([fauxAssistantMessage('ok')]);
-  await session.prompt('/cf-skills');
+  await session.prompt('/claude-skills');
   assert.deepEqual(dialogErrors, []);
   assert.deepEqual(keys, []);
   await finished;

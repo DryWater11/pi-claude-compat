@@ -1,10 +1,10 @@
-# Claude Fork roadmap
+# Claude Compat roadmap
 
 Proposed work after `0.1.0`, in priority order. The [design](design.md) defines current behavior; the [architecture](ARCHITECTURE.md) records implementation decisions. Keep this file for open goals only.
 
 ## 1. Verify Claude permission behavior
 
-Compare Claude Fork against a pinned Claude Code version using synthetic skills and settings. Focus on cases where a stricter interpretation could block a legitimate invocation:
+Compare Claude Compat against a pinned Claude Code version using synthetic skills and settings. Focus on cases where a stricter interpretation could block a legitimate invocation:
 
 - Exact `Skill(name)` versus `Skill(name *)` with and without arguments.
 - Direct user invocation versus agent invocation across short names, qualified names and Pi fallbacks.
@@ -16,7 +16,7 @@ Compare Claude Fork against a pinned Claude Code version using synthetic skills 
 
 Investigate whether local, non-credential metadata can identify the active account and tie a manifest to a completed sync round. Cover interrupted updates, stale account directories and mismatched skill/plugin generations.
 
-**Done when:** fixtures show that only one verified account and completed generation are used, or `/cf-skills` explains why selection is unsafe. If no reliable signal exists, document the limitation rather than guessing, merging accounts or reading credentials.
+**Done when:** fixtures show that only one verified account and completed generation are used, or `/claude-skills` explains why selection is unsafe. If no reliable signal exists, document the limitation rather than guessing, merging accounts or reading credentials.
 
 ## 3. Expand compatibility testing
 

@@ -3,7 +3,7 @@
 set -eu
 probe=$(realpath "$(dirname "$0")/phase0.mjs")
 cd "${PI_RELEASE:-$HOME/.pi/agent/install/releases/1.10.0}"
-sandbox=$(mktemp -d /tmp/claude-fork.XXXXXXXX)
+sandbox=$(mktemp -d /tmp/pi-claude-compat.XXXXXXXX)
 trap 'rm -rf "$sandbox"' EXIT
 for trust in false true; do
   echo "Project trusted: $trust"

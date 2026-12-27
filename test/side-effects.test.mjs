@@ -24,8 +24,8 @@ async function snapshot(root) {
 
 // Exercise the extension handlers directly: SDK startup, providers and native
 // resource discovery should not need exemptions from the side-effect checks.
-test('Claude Fork leaves Claude, project and Pi trees untouched and stays offline', async t => {
-  const home = await mkdtemp(join(await realpath(tmpdir()), 'claude-fork-effects-'));
+test('Claude Compat leaves Claude, project and Pi trees untouched and stays offline', async t => {
+  const home = await mkdtemp(join(await realpath(tmpdir()), 'pi-claude-compat-effects-'));
   const cwd = join(home, 'workspace');
   const config = join(home, '.claude');
   const agentDir = join(home, '.pi', 'agent');
@@ -74,11 +74,11 @@ test('Claude Fork leaves Claude, project and Pi trees untouched and stays offlin
     assert.deepEqual(await snapshot(home), before, phase);
   }
 
-  const { default: claudeFork } = await import('../src/index.ts');
+  const { default: claudeCompat } = await import('../src/index.ts');
   const { getKeybindings } = await import('@earendil-works/pi-tui');
   const handlers = new Map();
   let inspect, tool;
-  claudeFork({
+  claudeCompat({
     on: (name, handler) => handlers.set(name, handler),
     registerCommand: (_name, command) => { inspect = command.handler; },
     registerTool: definition => { tool = definition; },

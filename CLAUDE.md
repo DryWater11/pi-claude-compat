@@ -1,6 +1,6 @@
-# Claude Fork
+# Claude Compat
 
-`claude_fork` is a TypeScript extension for Pi, not a fork of Pi or Claude Code. It lets users and agents invoke Claude-managed skills in place while keeping native Pi skills independent.
+`pi-claude-compat` is a TypeScript extension for Pi, not a fork of Pi or Claude Code. It lets users and agents invoke Claude-managed skills in place while keeping native Pi skills independent.
 
 ## Start here
 
@@ -18,7 +18,7 @@ Use Node 22.19+ and `npm ci`. Run `npm run check` for strict project TypeScript 
 - Check Pi project trust **before** reading project settings or skills. Use only local, completed sync manifests. Never merge accounts or inspect credentials. Include only enabled skill-only plugins.
 - Keep discovery, policy resolution, and Pi integration separate. Rebuild the in-memory registry on startup and `/reload`; discard stale project state on session changes.
 - Native Pi skills win name conflicts. Offer `/skill:claude:<name>` for a conflicting Claude skill when available. Resolve aliases to canonical identities before checking policy.
-- Route `/skill:<name>`, `/cf-skills` invocation, and the `claude_skill` agent tool through shared policy checks. Distinguish user and agent access. Hiding a completion is not sufficient: check typed commands too. Never expose descriptions or paths for name-only entries in the agent listing.
+- Route `/skill:<name>`, `/claude-skills` invocation, and the `claude_skill` agent tool through shared policy checks. Distinguish user and agent access. Hiding a completion is not sufficient: check typed commands too. Never expose descriptions or paths for name-only entries in the agent listing.
 - Load instructions on demand from the original skill directory. Never execute embedded shell expansions or grant permissions from skill metadata. Explain blocked skills in the read-only inspector.
 
 ## Verification

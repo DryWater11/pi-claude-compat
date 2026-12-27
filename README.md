@@ -1,6 +1,6 @@
-# Claude Fork
+# Claude Compat
 
-Use locally installed Claude skills in Pi without importing them into Pi's skill directories. Claude Fork is a TypeScript extension, not a fork of Pi. It builds a read-only, in-memory catalog and loads instructions from the original `SKILL.md` when you invoke a skill.
+Use locally installed Claude skills in Pi without importing them into Pi's skill directories. Claude Compat is a TypeScript extension, not a fork of Pi. It builds a read-only, in-memory catalog and loads instructions from the original `SKILL.md` when you invoke a skill.
 
 Tested with **Pi 1.10.0** and Node 26.2.0 on Linux. The package requires Node ≥22.19. The local cache reader targets the layout observed in Claude Code 2.1.322; Claude Code does not need to be running. No published npm package is required.
 
@@ -13,7 +13,7 @@ npm ci
 pi -e .
 ```
 
-Enter `/cf-skills`. To try it in a different project, launch Pi there with `pi -e /absolute/path/to/claude_fork`. The working directory and Pi's trust decision determine which project skills are visible. `-e` is for one session.
+Enter `/claude-skills`. To try it in a different project, launch Pi there with `pi -e /absolute/path/to/pi-claude-compat`. The working directory and Pi's trust decision determine which project skills are visible. `-e` is for one session.
 
 For a persistent installation, run the following from the checkout after `npm ci`:
 
@@ -26,7 +26,7 @@ Start a new Pi session without `-e`. Keep the checkout and its dependencies in p
 
 ## Browse and invoke
 
-| In `/cf-skills` | Action |
+| In `/claude-skills` | Action |
 | --- | --- |
 | `/` | Search names, aliases and descriptions. Submit an empty query to clear. |
 | `s` / `v` | Cycle source / visibility filters. Cycle back to `all` to reset. |
@@ -53,7 +53,7 @@ Run `/reload` after changing settings, installing skills or updating caches. Dis
 
 Frontmatter and `skillOverrides` can further restrict access. `disable-model-invocation: true` prevents agent use. `Skill` permission rules apply to both routes: deny beats ask, then allow. `ask` requires approval; no approval means no invocation. Restrictive rules are matched conservatively across aliases and arguments. Plugins follow `enabledPlugins`, not `skillOverrides`.
 
-**Read-only is not a sandbox.** Invocation sends instructions, arguments and directory context to the model through Pi. Review unfamiliar skills before invoking them. Claude Fork itself does not execute scripts, grant tools, copy skills or write Claude settings. Pi tools, other extensions and native skills independently configured to read the same files are outside this policy.
+**Read-only is not a sandbox.** Invocation sends instructions, arguments and directory context to the model through Pi. Review unfamiliar skills before invoking them. Claude Compat itself does not execute scripts, grant tools, copy skills or write Claude settings. Pi tools, other extensions and native skills independently configured to read the same files are outside this policy.
 
 ## What is discovered
 
@@ -66,7 +66,7 @@ Portable Markdown supports `$ARGUMENTS`, `$0`, `$ARGUMENTS[0]`, declared argumen
 
 ## Troubleshooting
 
-- **Missing `/cf-skills`:** use interactive Pi, check `pi list` or retry with `-e` and an absolute path, and check startup errors. Run `npm ci` after dependency updates.
+- **Missing `/claude-skills`:** use interactive Pi, check `pi list` or retry with `-e` and an absolute path, and check startup errors. Run `npm ci` after dependency updates.
 - **Missing skill:** clear filters and check `d`, project trust, config root, sync completion and plugin enablement. Symlinks and malformed files can be rejected. Fix invalid settings at the source, then `/reload`.
 - **Missing autocomplete:** check Pi's skill command preference. Claude entries are not registered as native Pi skills; don't rely on the startup list or RPC `get_commands`. The agent catalog requires the `claude_skill` tool to be active.
 - **Cannot invoke:** inspect the entry's user/agent decisions, override paths, conflicts and blocked reasons. The inspector can show unavailable entries without making them callable.

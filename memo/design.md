@@ -1,6 +1,6 @@
-# Claude Fork — Claude skills for Pi
+# Claude Compat — Claude skills for Pi
 
-Repository and package: `claude_fork`. Inspector: `/cf-skills`. Build an installable TypeScript Pi extension, without patching Pi or requiring Claude Code to run. Claude owns the skills and configuration; Pi consumes them in place. Native Pi skills remain independent.
+Repository and package: `pi-claude-compat`. Inspector: `/claude-skills`. Build an installable TypeScript Pi extension, without patching Pi or requiring Claude Code to run. Claude owns the skills and configuration; Pi consumes them in place. Native Pi skills remain independent.
 
 ## v1 scope
 
@@ -23,7 +23,7 @@ Apply frontmatter (`disable-model-invocation`, `user-invocable`), applicable set
 
 ## User experience
 
-`/cf-skills` opens an interactive, keyboard-accessible list with name/description search, source and visibility filters, and status for disabled, conflicting, or incompatible entries. Inspect description, original path, source, command, effective settings with provenance, compatibility warnings, and a read-only `SKILL.md` preview. Invoke eligible skills with arguments through the same checks as typed commands. Inspection is not invocation. Never preview untrusted project content.
+`/claude-skills` opens an interactive, keyboard-accessible list with name/description search, source and visibility filters, and status for disabled, conflicting, or incompatible entries. Inspect description, original path, source, command, effective settings with provenance, compatibility warnings, and a read-only `SKILL.md` preview. Invoke eligible skills with arguments through the same checks as typed commands. Inspection is not invocation. Never preview untrusted project content.
 
 Support portable Markdown instructions, `$ARGUMENTS`, positional arguments, `${CLAUDE_SKILL_DIR}`, and supporting files relative to the original skill directory. Do not automatically execute embedded shell expansions. Warn about advisory incompatibilities; block execution when required semantics cannot be preserved. Never grant tools or permissions from a skill.
 

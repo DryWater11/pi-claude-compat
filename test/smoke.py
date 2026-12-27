@@ -41,7 +41,7 @@ def terminal(home, env, installed):
         result = json.loads((home / 'result.json').read_text())
         assert result == [True, installed, installed], result
         if installed:
-            expect(b'Claude skills', b'/cf-skills\r')
+            expect(b'Claude skills', b'/claude-skills\r')
             expect(b'Canonical name:', b'\r')
             expect(b'PREVIEW_ONLY', b'p')
             os.write(master, b'\x1b')
@@ -71,7 +71,7 @@ export default function(pi) {
   pi.registerCommand('verify-smoke', { handler: async (_, ctx) => {
     const names = pi.getCommands().map(c => c.name);
     writeFileSync('result.json', JSON.stringify([names.includes('skill:native'),
-      names.includes('cf-skills'), pi.getActiveTools().includes('claude_skill')]));
+      names.includes('claude-skills'), pi.getActiveTools().includes('claude_skill')]));
     ctx.ui.notify('CHECK_COMPLETE', 'info');
   }});
 }
